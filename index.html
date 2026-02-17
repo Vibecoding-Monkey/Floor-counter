@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stair Workout VJ's</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    color: white;
+    text-align: center;
+}
+
+.container {
+    padding: 20px;
+}
+
+.card {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 20px;
+    margin: 15px 0;
+}
+
+h1 {
+    margin-top: 10px;
+}
+
+.stat {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.label {
+    font-size: 14px;
+    opacity: 0.8;
+}
+
+button {
+    padding: 15px 30px;
+    border-radius: 50px;
+    border: none;
+    font-size: 18px;
+    margin: 10px;
+    cursor: pointer;
+}
+
+.start {
+    background: #00c853;
+    color: white;
+}
+
+.stop {
+    background: #d50000;
+    color: white;
+}
+
+input[type=range] {
+    width: 80%;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>🏢 Stair Workout Pro</h1>
+
+<div class="card">
+    <div class="stat" id="floors">0</div>
+    <div class="label">Floors Climbed</div>
+</div>
+
+<div class="card">
+    <div class="stat" id="steps">0</div>
+    <div class="label">Steps</div>
+</div>
+
+<div class="card">
+    <div class="stat" id="duration">00:00</div>
+    <div class="label">Workout Duration</div>
+</div>
+
+<div class="card">
+    <div class="stat" id="calories">0</div>
+    <div class="label">Calories Burned</div>
+</div>
+
+<div class="card">
+    <div class="label">Step Sensitivity</div>
+    <input type="range" min="8" max="20" value="13" id="thresholdSlider">
+    <div id="thresholdValue">13</div>
+</div>
+
+<button class="start" onclick="startWorkout()">Start</button>
+<button class="stop" onclick="stopWorkout()">Stop</button>
+
+</div>
+
+<script>
+let stepCount = 0;
+let floorCount = 0;
+let STEP_THRESHOLD = 13;
+let STEPS_PER_FLOOR = 23;
+let lastStepTime = 0;
+let minStepInterval = 350; // ms
+let isRunning = false;
+let startTime;
+let timerInterval;
+
+const stepsEl = document.getElementById("steps");
+const floorsEl = document.getElementById("floors");
+const durationEl = document.getElementById("duration");
+const caloriesEl = document.getElementById("calories");
+const slider = document.getElementById("thresholdSlider");
+const thresholdValue = document.getElementById("thresholdValue");
+
+slider.addEventListener("input", () => {
+    STEP_THRESHOLD = parseInt(slider.value);
+    thresholdValue.innerText = STEP_THRESHOLD;
+});
+
+function startWorkout() {
+    if (typeof DeviceMotionEvent.requestPermission === "function") {
+        DeviceMotionEvent.requestPermission()
+            .then(permissionState => {
+                if (permissionState === "granted") {
+                    initMotion();
